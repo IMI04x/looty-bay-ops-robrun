@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Looty Bay Ops — ROB RUN Overlay &amp; Companion</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =================================================================
+         COMPACT MINI HUD BAR (Alt+M)
+         ================================================================= -->
+    <div id="mini-hud" class="mini-hud hidden">
+      <div class="mini-drag">
+        <span class="mini-logo">🚨 ROB RUN OPS</span>
+        <span id="mini-client-dot" class="status-dot offline" title="ROB RUN Client Status"></span>
+      </div>
+      <div class="mini-metrics">
+        <div class="mini-pill" title="Active Heist Run Stopwatch">
+          <span class="mini-label">🏃 RUN</span>
+          <span id="mini-run-clock" class="mini-val cyan">IDLE</span>
+        </div>
+        <div class="mini-pill" title="Next Active Timer / Drill">
+          <span class="mini-label">⏱️ TIMER</span>
+          <span id="mini-next-timer" class="mini-val">None</span>
+        </div>
+        <div class="mini-pill" title="Session Net Profit">
+          <span class="mini-label">💵 PROFIT</span>
+          <span id="mini-loot-cash" class="mini-val green">$0</span>
+        </div>
+        <div class="mini-pill" title="7-Day Wipe Countdown">
+          <span class="mini-label">☢️ WIPE</span>
+          <span id="mini-wipe-clock" class="mini-val crimson">Set Wipe</span>
+        </div>
+      </div>
+      <div class="mini-actions">
+        <button id="mini-drill-btn" class="icon-btn" title="Start 60s Mini-Drill Timer (Alt+D)">🔩</button>
+        <button id="mini-ghost-btn" class="icon-btn" title="Ghost Click-Through (Alt+C)">👻</button>
+        <button id="mini-expand-btn" class="icon-btn gold-btn" title="Expand Full Overlay (Alt+M)">⤢</button>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         FULL OVERLAY WINDOW
+         ================================================================= -->
+    <div id="full-overlay" class="full-overlay">
+      <!-- TOP TITLEBAR -->
+      <header class="titlebar">
+        <div class="titlebar-left">
+          <span class="brand-badge">RR</span>
+          <div class="brand-text">
+            <span class="brand-name">LOOTY BAY OPS</span>
+            <span class="brand-sub">ROB RUN Live Overlay &amp; Syndicate Guide</span>
+          </div>
+          <div id="client-status-badge" class="status-badge offline" title="Automatically detects ROB RUN (Steam App 4262460)">
+            <span class="status-dot offline"></span>
+            <span id="client-status-text">Scanning ROB RUN...</span>
+          </div>
+          <div id="steam-players-badge" class="status-badge live" title="Live concurrent players on Steam (App 4262460)">
+            <span class="status-dot online"></span>
+            <span id="steam-players-text">Steam: Loading...</span>
+          </div>
+        </div>
+
+        <div class="titlebar-controls">
+          <div class="opacity-control" title="Overlay Opacity">
+            <span>👁️</span>
+            <input id="opacity-slider" type="range" min="30" max="100" value="95" />
+          </div>
+          <button id="btn-always-top" class="tb-btn active" title="Toggle Always On Top">📌 Pin</button>
+          <button id="btn-clickthrough" class="tb-btn" title="Ghost Click-Through (Alt+C)">👻 Ghost</button>
+          <button id="btn-mini-mode" class="tb-btn" title="Collapse to Mini HUD (Alt+M)">▁ HUD</button>
+          <button id="btn-minimize" class="tb-win-btn" title="Minimize">—</button>
+          <button id="btn-hide" class="tb-win-btn" title="Hide to Tray (Alt+O)">▽</button>
+          <button id="btn-close" class="tb-win-btn close" title="Quit">✕</button>
+        </div>
+      </header>
+
+      <!-- GHOST CLICK-THROUGH BANNER -->
+      <div id="ghost-banner" class="ghost-banner hidden">
+        👻 Click-Through Mode ACTIVE — Press <strong>Alt + C</strong> anytime to regain overlay mouse control. (<strong>Alt + D</strong> starts 60s Mini-Drill!)
+      </div>
+
+      <!-- WORKSPACE -->
+      <div class="workspace">
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+          <button class="nav-item active" data-tab="dashboard">
+            <span class="nav-icon">🚨</span>
+            <span class="nav-label">Ops Center</span>
+          </button>
+          <button class="nav-item" data-tab="live">
+            <span class="nav-icon">📡</span>
+            <span class="nav-label">Live Heist Run</span>
+          </button>
+          <button class="nav-item" data-tab="timers">
+            <span class="nav-icon">⏱️</span>
+            <span class="nav-label">Timers &amp; Wipe</span>
+            <span id="nav-timers-badge" class="nav-badge hidden">0</span>
+          </button>
+          <button class="nav-item" data-tab="loot">
+            <span class="nav-icon">💰</span>
+            <span class="nav-label">Loot &amp; Fence</span>
+          </button>
+          <button class="nav-item" data-tab="items">
+            <span class="nav-icon">🔑</span>
+            <span class="nav-label">Items &amp; Keys</span>
+          </button>
+          <button class="nav-item" data-tab="guides">
+            <span class="nav-icon">🗺️</span>
+            <span class="nav-label">Looty Bay Guides</span>
+          </button>
+          <button class="nav-item" data-tab="raidcalc">
+            <span class="nav-icon">💣</span>
+            <span class="nav-label">Raid &amp; Grow Calc</span>
+          </button>
+          <button class="nav-item" data-tab="lenny">
+            <span class="nav-icon">🌴</span>
+            <span class="nav-label">Lenny &amp; Notes</span>
+          </button>
+
+          <div class="sidebar-footer">
+            <div class="hotkey-hints">
+              <div><kbd>Alt+O</kbd> Show/Hide</div>
+              <div><kbd>Alt+M</kbd> Mini HUD</div>
+              <div><kbd>Alt+C</kbd> Ghost Click</div>
+              <div><kbd>Alt+D</kbd> 60s Drill</div>
+              <div><kbd>Alt+R</kbd> Start/Stop Run</div>
+            </div>
+          </div>
+        </nav>
+
+        <!-- CONTENT -->
+        <main class="content">
+          <!-- ============================================================
+               TAB 1: OPS CENTER (DASHBOARD)
+               ============================================================ -->
+          <section id="tab-dashboard" class="tab-panel active">
+            <div class="panel-header">
+              <div>
+                <h1>Looty Bay Syndicate Ops Center</h1>
+                <p class="subtitle">Live ROB RUN Steam telemetry, active drill &amp; grow timers, extraction profit, and heist intel.</p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-launch-game" class="btn btn-crimson">▶ Launch ROB RUN (Steam)</button>
+                <button id="btn-sync-steam" class="btn btn-gold">↻ Refresh Live</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Live ROB RUN Players</div>
+                <div id="kpi-steam-players" class="kpi-value gold">—</div>
+                <div id="kpi-client-playtime" class="kpi-sub">Session Playtime: 0m</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Session Net Profit</div>
+                <div id="kpi-net-profit" class="kpi-value green">$0</div>
+                <div id="kpi-profit-rate" class="kpi-sub">$0/hr • 0 drops logged</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Extraction Success</div>
+                <div id="kpi-extract-rate" class="kpi-value cyan">—</div>
+                <div id="kpi-runs-summary" class="kpi-sub">0 Extracted • 0 Arrested • 0 Wasted</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Federal Wipe Countdown</div>
+                <div id="kpi-wipe-countdown" class="kpi-value crimson">Not Set</div>
+                <div class="kpi-sub">7-day server reset timer</div>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <!-- Quick Timers & Active Countdowns -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>⏱️ Quick Drills, Grow &amp; Heat Timers</h2>
+                  <button class="btn btn-sm btn-ghost" data-goto="timers">All Timers →</button>
+                </div>
+                <div class="quick-timer-strip">
+                  <button class="chip-btn crimson-chip" data-quick-timer="mini-drill">🔩 Mini-Drill (60s)</button>
+                  <button class="chip-btn crimson-chip" data-quick-timer="bank-vault-drill">🏦 Vault Drill (3m)</button>
+                  <button class="chip-btn" data-quick-timer="grow-cycle">🌿 Grow Cycle (20m)</button>
+                  <button class="chip-btn" data-quick-timer="raid-block">🧱 Raid-Block (15m)</button>
+                  <button class="chip-btn" data-quick-timer="alarm-heat">🚨 Heat (2m)</button>
+                  <button class="chip-btn" data-quick-timer="prison-short">⛓️ Prison (5m)</button>
+                </div>
+                <div id="dash-active-timers" class="timer-list"></div>
+              </div>
+
+              <!-- Live Syndicate Event Feed -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>📡 Live Activity Feed</h2>
+                  <div class="inline-actions">
+                    <button id="btn-test-event" class="btn btn-sm btn-ghost">⚡ Simulate Alert</button>
+                    <button id="btn-clear-feed" class="btn btn-sm btn-ghost">Clear</button>
+                  </div>
+                </div>
+                <div id="live-activity-feed" class="activity-feed"></div>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <!-- Bank Drill Prep Tracker -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>🏦 Bank Vault Drill Prep (Lenny's Barter)</h2>
+                  <button class="btn btn-sm btn-ghost" data-goto="guides" data-guide-sub="heists">Bank Playbook →</button>
+                </div>
+                <div class="prep-grid">
+                  <div class="prep-row">
+                    <div>
+                      <strong>Action Camera (Notoriety 3+)</strong>
+                      <div class="small muted">Target: 70 criminal points</div>
+                    </div>
+                    <div class="inline-actions">
+                      <button class="btn btn-sm btn-ghost" data-cam-delta="-5">-5</button>
+                      <span id="prep-cam-val" class="badge gold">0 / 70</span>
+                      <button class="btn btn-sm btn-gold" data-cam-delta="10">+10</button>
+                    </div>
+                  </div>
+                  <div class="prep-row">
+                    <div>
+                      <strong>USB Hacking Tools (2× Required)</strong>
+                      <div class="small muted">Grand Hotel &amp; Police Station = +2 pts each</div>
+                    </div>
+                    <div class="inline-actions">
+                      <button class="btn btn-sm btn-ghost" data-usb-delta="-1">-1</button>
+                      <span id="prep-usb-val" class="badge cyan">0 / 12 pts</span>
+                      <button class="btn btn-sm btn-gold" data-usb-delta="2">+2 Hack</button>
+                    </div>
+                  </div>
+                  <div class="prep-row">
+                    <div>
+                      <strong>Barter Cash Required</strong>
+                      <div class="small muted">Hand over at Lenny's Suspicious Door</div>
+                    </div>
+                    <label class="toggle-label">
+                      <input id="prep-cash-check" type="checkbox" /> <strong>$50,000 Ready</strong>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Official Steam News -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>📰 Live ROB RUN Patch Notes (Steam)</h2>
+                  <button id="btn-open-steam-hub" class="btn btn-sm btn-ghost">Steam Hub ↗</button>
+                </div>
+                <div id="dash-steam-news" class="news-list">
+                  <div class="empty-state">Fetching latest ROB RUN updates from Steam...</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               TAB 2: LIVE HEIST RUN & EXTRACTION TRACKER
+               ============================================================ -->
+          <section id="tab-live" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h1>Live Heist Run &amp; Telemetry Tracker</h1>
+                <p class="subtitle">Track active Looty Bay runs (Alt+R), Notoriety heat, extractions vs surrenders vs deaths, and local webhook alerts.</p>
+              </div>
+            </div>
+
+            <!-- Active Run Controller -->
+            <div class="card">
+              <div class="card-header">
+                <h2>🏃 Active Looty Bay Operation</h2>
+                <span id="run-stopwatch" class="badge cyan" style="font-family:Consolas,monospace;font-size:15px;">00:00</span>
+              </div>
+              <div class="form-row">
+                <select id="run-role-select" class="select">
+                  <option value="Criminal (Masked)">🎭 Criminal (Masked — Full Loot Risk)</option>
+                  <option value="Citizen (Unmasked)">🚶 Citizen (Unmasked — Safe Scout)</option>
+                  <option value="Police Shift">🚓 Police Shift (Free Station Kit)</option>
+                </select>
+                <select id="run-district-select" class="select">
+                  <option value="Downtown (Bank)">🏦 Downtown (Looty Bay Bank)</option>
+                  <option value="Sunny Beach (Grand Hotel)">🏖️ Sunny Beach (Grand Hotel)</option>
+                  <option value="Parkside (Art Gallery / PD)">🏛️ Parkside (Art Gallery &amp; Police HQ)</option>
+                  <option value="Loraine Hills (Stealth)">🏘️ Loraine Hills (Stealth Safes)</option>
+                  <option value="State Map (Rival Base Raid)">💣 State Map (Rival Base Raid)</option>
+                </select>
+                <select id="run-notoriety-select" class="select w-140">
+                  <option value="0">Notoriety 0</option>
+                  <option value="1">⭐ Notoriety 1</option>
+                  <option value="2">⭐⭐ Notoriety 2</option>
+                  <option value="3">⭐⭐⭐ Notoriety 3 (Cam!)</option>
+                  <option value="4">⭐⭐⭐⭐ Notoriety 4</option>
+                  <option value="5">⭐⭐⭐⭐⭐ MAX 5 (Jammer!)</option>
+                </select>
+                <button id="btn-start-run" class="btn btn-gold">▶ Start Run (Alt+R)</button>
+              </div>
+
+              <div id="run-finish-bar" class="run-finish-bar hidden">
+                <input id="run-payout-input" type="number" min="0" step="1000" class="input w-150" placeholder="Extracted $ value" />
+                <input id="run-notes-input" type="text" class="input" placeholder="Run notes (e.g., 2 safes + Hotel USB, escaped West Exit)" />
+                <button id="btn-finish-extract" class="btn btn-green">✅ Extracted!</button>
+                <button id="btn-finish-surrender" class="btn btn-gold">🚓 Surrendered</button>
+                <button id="btn-finish-wasted" class="btn btn-danger">💀 Wasted</button>
+              </div>
+            </div>
+
+            <!-- Live Game Install + Local Squad Webhook -->
+            <div class="two-col-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2>🖥️ ROB RUN Client &amp; Steam Install</h2>
+                  <button id="btn-rescan-client" class="btn btn-sm btn-ghost">↻ Rescan</button>
+                </div>
+                <div id="client-install-info" class="meta-bar">Scanning Steam library &amp; active processes...</div>
+                <div class="form-row">
+                  <label class="field-label">Lifetime Jail Time Served (mins — persists across wipes!)
+                    <div class="form-row">
+                      <input id="jail-mins-input" type="number" min="0" class="input" value="0" />
+                      <button id="btn-add-jail-10" class="btn btn-sm btn-ghost">+10m</button>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>🔌 Live Local Squad / Alert Webhook</h2>
+                  <button id="btn-copy-webhook" class="btn btn-sm btn-gold">📋 Copy URL</button>
+                </div>
+                <p class="muted small">POST JSON events (<code>{"type":"ALARM","message":"Base under raid!"}</code> or <code>{"type":"LOOT","name":"Gold Bar","value":25000}</code>) to stream real-time squad/tool alerts right into this overlay:</p>
+                <code class="code-box">http://127.0.0.1:47399/event</code>
+              </div>
+            </div>
+
+            <!-- Run History -->
+            <div class="card">
+              <div class="card-header">
+                <h2>📜 Heist &amp; Extraction History</h2>
+                <button id="btn-clear-runs" class="btn btn-sm btn-danger">Clear History</button>
+              </div>
+              <div id="run-history-list" class="ledger-list"></div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               TAB 3: TIMERS, DRILLS, GROW ROOMS & 7-DAY WIPE
+               ============================================================ -->
+          <section id="tab-timers" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h1>Heist Drills, Grow Rooms &amp; Wipe Timers</h1>
+                <p class="subtitle">Track 60s Mini-Drills (Alt+D), Bank Vault drills, Grow Room harvests, Raid-Block lockouts, Prison time &amp; 7-Day Federal Wipe.</p>
+              </div>
+              <div class="header-actions">
+                <label class="toggle-label">
+                  <input id="timer-sound-toggle" type="checkbox" checked /> 🔊 Audio Alerts
+                </label>
+                <button id="btn-clear-done-timers" class="btn btn-ghost">Clear Finished</button>
+              </div>
+            </div>
+
+            <!-- 7-Day Federal Raid Wipe Scheduler -->
+            <div class="card">
+              <div class="card-header">
+                <h2>☢️ 7-Day Federal Raid Server Wipe Countdown</h2>
+                <span id="wipe-timer-badge" class="badge crimson">Not Scheduled</span>
+              </div>
+              <div class="form-row">
+                <input id="wipe-datetime-input" type="datetime-local" class="input" />
+                <button id="btn-save-wipe" class="btn btn-crimson">Set Wipe Time</button>
+                <button id="btn-wipe-7d" class="btn btn-ghost">Fresh Wipe (+7 Days)</button>
+              </div>
+              <p class="small muted">Remember: Federal Raid wipes ALL plots, bases, weapons, and banked cash. Cosmetics and Jail Time carry over permanently!</p>
+            </div>
+
+            <!-- Active Countdowns -->
+            <div class="card">
+              <div class="card-header">
+                <h2>🔥 Active Countdowns</h2>
+                <form id="custom-timer-form" class="inline-form">
+                  <input id="custom-timer-name" type="text" class="input input-sm" placeholder="Custom timer (e.g. Safe #2)..." required />
+                  <input id="custom-timer-secs" type="number" min="5" class="input input-sm w-90" value="60" placeholder="Seconds" required />
+                  <button type="submit" class="btn btn-sm btn-gold">+ Start (sec)</button>
+                </form>
+              </div>
+              <div id="active-timers-container" class="timer-list"></div>
+            </div>
+
+            <!-- Preset Subtabs -->
+            <div class="subtab-bar">
+              <button class="subtab-btn active" data-timer-sub="heist">🏦 Heists &amp; Drills</button>
+              <button class="subtab-btn" data-timer-sub="base">🌿 Base, Grow &amp; Raid-Block</button>
+              <button class="subtab-btn" data-timer-sub="law">🚓 Prison &amp; Police Shifts</button>
+            </div>
+
+            <div id="timer-presets-view" class="card"></div>
+          </section>
+
+          <!-- ============================================================
+               TAB 4: LOOT, CARGO & FENCE PROFIT LEDGER
+               ============================================================ -->
+          <section id="tab-loot" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h1>Loot, Cargo &amp; Fence Profit Ledger</h1>
+                <p class="subtitle">Track stolen safes, gold bars, contraband, and grow packages vs. loadout/decoder expenses.</p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-export-loot" class="btn btn-ghost">⬇ Export CSV</button>
+                <button id="btn-reset-loot" class="btn btn-danger">🗑 Reset Session</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Gross Haul</div>
+                <div id="loot-gross" class="kpi-value gold">$0</div>
+                <div id="loot-count" class="kpi-sub">0 items logged</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Gear / Raid Expenses</div>
+                <div id="loot-expenses" class="kpi-value crimson">$0</div>
+                <div id="loot-expense-sub" class="kpi-sub">Drills, Decoders, Guns, Fuses</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Net Session Profit</div>
+                <div id="loot-net" class="kpi-value green">$0</div>
+                <div id="loot-gphr" class="kpi-sub">$0/hr</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Workbench Tip</div>
+                <div class="kpi-value cyan" style="font-size:14px;margin-top:6px;">Crack Safes at Base!</div>
+                <div class="kpi-sub">Cargo Workbench beats direct Fence</div>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <!-- Manual Loot & Expense Entry -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>➕ Log Stolen Loot / Cargo</h2>
+                </div>
+                <div class="form-stack">
+                  <div class="form-row">
+                    <input id="loot-source-input" type="text" class="input" value="Looty Bay Bank" placeholder="Location / Source" />
+                    <input id="loot-name-input" type="text" class="input" placeholder="Item (e.g., Gold Bar, Large Safe, Grow Pkg)" />
+                  </div>
+                  <div class="form-row">
+                    <input id="loot-qty-input" type="number" min="1" value="1" class="input w-90" placeholder="Qty" />
+                    <input id="loot-val-input" type="number" min="0" step="500" value="15000" class="input" placeholder="Value each ($)" />
+                    <button id="btn-log-loot" class="btn btn-gold">Log Haul</button>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="form-row">
+                    <input id="exp-note-input" type="text" class="input" placeholder="Expense (e.g., 4x Decoders, Mini-Drill, AK)" />
+                    <input id="exp-cost-input" type="number" min="0" step="500" class="input w-120" placeholder="Cost ($)" />
+                    <button id="btn-log-exp" class="btn btn-ghost">- Expense</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- One-Click Heist Quick-Log -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>⚡ One-Click Heist Haul Quick-Log</h2>
+                  <select id="quicklog-heist-select" class="select select-sm"></select>
+                </div>
+                <p class="small muted">Click any item below to log it straight into your profit ledger:</p>
+                <div id="quicklog-drops-grid" class="quick-drop-grid"></div>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <div class="card">
+                <div class="card-header"><h2>📊 Profit By Location / Operation</h2></div>
+                <div id="loot-by-source" class="source-list"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h2>💎 Recent Stolen Haul Ledger</h2></div>
+                <div id="loot-ledger-list" class="ledger-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               TAB 5: COMPLETE ROB RUN ITEMS, KEYS, TOOLS & VEHICLES DB
+               ============================================================ -->
+          <section id="tab-items" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h1>ROB RUN Items, Keys, Tools &amp; Vehicles Database</h1>
+                <p class="subtitle">Keycards, Vault Drills, Jammers, Electronic Fuses, Decoders, Safes, Weapons &amp; Vehicles.</p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-open-robrun-info" class="btn btn-ghost">Open robrun.info ↗</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="form-row">
+                <input id="item-search-input" type="text" class="input" placeholder="Search items, keys, safes, fuses, weapons, vehicles..." />
+                <select id="item-cat-filter" class="select w-180">
+                  <option value="all">All Categories</option>
+                  <option value="Keys & Cards">🔑 Keys &amp; Cards</option>
+                  <option value="Heist Tools">🔩 Heist Tools</option>
+                  <option value="Base & Raiding">💣 Base &amp; Raiding</option>
+                  <option value="Safes & Cargo">📦 Safes &amp; Cargo</option>
+                  <option value="Weapons & Gear">🔫 Weapons &amp; Gear</option>
+                  <option value="Vehicles">🏎️ Vehicles</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Category</th>
+                      <th>Rarity</th>
+                      <th>Where to Find / Obtain</th>
+                      <th>Usage &amp; Mechanics</th>
+                    </tr>
+                  </thead>
+                  <tbody id="items-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               TAB 6: LOOTY BAY & STATE GUIDES (LOCATIONS, HEISTS, COPS)
+               ============================================================ -->
+          <section id="tab-guides" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h1>Complete ROB RUN &amp; Looty Bay Guides</h1>
+                <p class="subtitle">All Looty Bay districts, State settlement tiers, Bank/Hotel/Art Gallery heist playbooks, and Cops/Prison survival rules.</p>
+              </div>
+            </div>
+
+            <div class="subtab-bar">
+              <button class="subtab-btn active" data-guide-sub="locations">🗺️ Looty Bay &amp; State Map</button>
+              <button class="subtab-btn" data-guide-sub="heists">🏦 Major Heist Playbooks</button>
+              <button class="subtab-btn" data-guide-sub="survival">🚓 Cops, Surrender &amp; Wipe Rules</button>
+            </div>
+
+            <div id="guides-viewport"></div>
+          </section>
+
+          <!-- ============================================================
+               TAB 7: BASE DEFENSE, DECODER RAID & GROW ROOM CALCULATORS
+               ============================================================ -->
+          <section id="tab-raidcalc" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h1>Base Defense, Decoder Raid &amp; Grow Room Calculators</h1>
+                <p class="subtitle">Exact Electronic Fuse defense math, Decoders required to breach rival hideouts, and Grow Room passive income estimator.</p>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <!-- Base Defense & Decoder Calculator -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>💣 Base Defense &amp; Decoder Raid Calculator</h2>
+                  <span id="calc-total-def-badge" class="badge crimson">Total Def: 3 pts</span>
+                </div>
+                <div class="form-stack">
+                  <label class="field-label">Target Building Tier
+                    <select id="calc-building-select" class="select"></select>
+                  </label>
+                  <div id="calc-building-note" class="meta-bar small"></div>
+
+                  <div class="fuse-grid">
+                    <label class="field-label">Uncommon Fuses (+1)
+                      <input id="fuse-t1" type="number" min="0" max="12" value="0" class="input" />
+                    </label>
+                    <label class="field-label">Epic Fuses (+3)
+                      <input id="fuse-t2" type="number" min="0" max="12" value="2" class="input" />
+                    </label>
+                    <label class="field-label">Legendary Fuses (+5)
+                      <input id="fuse-t3" type="number" min="0" max="12" value="2" class="input" />
+                    </label>
+                    <label class="field-label">Red/Top Fuses (+7)
+                      <input id="fuse-t4" type="number" min="0" max="12" value="0" class="input" />
+                    </label>
+                  </div>
+
+                  <div id="fuse-slot-warning" class="small muted"></div>
+                  <div id="decoder-results-list" class="calc-methods-list"></div>
+                </div>
+              </div>
+
+              <!-- Grow Room Passive Income Calculator -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>🌿 Grow Room Passive Income Estimator</h2>
+                  <span id="grow-hr-badge" class="badge green">$0 / hr</span>
+                </div>
+                <div class="form-stack">
+                  <div class="form-row">
+                    <label class="field-label">Grow Tables
+                      <input id="grow-tables" type="number" min="1" max="30" value="4" class="input" />
+                    </label>
+                    <label class="field-label">Cycle Time (min)
+                      <input id="grow-cycle-min" type="number" min="5" max="120" value="20" class="input" />
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label class="field-label">Value per Harvest Package ($)
+                      <input id="grow-pkg-val" type="number" min="500" step="500" value="12000" class="input" />
+                    </label>
+                    <label class="field-label">Active Hours / Day
+                      <input id="grow-hours-day" type="number" min="1" max="24" value="4" class="input" />
+                    </label>
+                  </div>
+                  <div id="grow-results-box" class="dry-result-box"></div>
+                  <button id="btn-start-grow-from-calc" class="btn btn-gold">⏱️ Start Grow Harvest Timer</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               TAB 8: LENNY'S TREE PROGRESSION & SYNDICATE NOTES
+               ============================================================ -->
+          <section id="tab-lenny" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h1>Lenny's Tree Progression &amp; Syndicate Notes</h1>
+                <p class="subtitle">Track your 7-day wipe progression milestones, base plot codes, clan roles, and enemy hideout coordinates.</p>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2>🌴 7-Day Wipe &amp; Lenny's Tree Checklist</h2>
+                  <div class="inline-actions">
+                    <span id="lenny-progress-badge" class="badge green">0 / 12</span>
+                    <button id="btn-reset-lenny" class="btn btn-sm btn-ghost">New Wipe Reset</button>
+                  </div>
+                </div>
+                <div id="lenny-milestones-list" class="checklist-scroll"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>📝 Clan Intel, Base Targets &amp; Notes</h2>
+                  <span id="notes-saved-indicator" class="small muted">Auto-saved</span>
+                </div>
+                <textarea id="personal-notes" class="notes-textarea" placeholder="Track rival base locations & fuse counts, clan member roles, Fence camper warnings, safe key inventory, and Bank heist plan..."></textarea>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="data/robrun-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

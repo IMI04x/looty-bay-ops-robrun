@@ -1,0 +1,22 @@
+{
+  "name": "robrun-companion",
+  "version": "1.0.0",
+  "description": "Looty Bay Ops — Complete ROB RUN Overlay, Live Tracker, Heist Guides & Base Raid Calculator",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": [
+    "rob-run",
+    "robrun",
+    "looty-bay",
+    "overlay",
+    "companion",
+    "heist-tracker",
+    "raid-calculator"
+  ],
+  "dependencies": {
+    "electron": "^35.1.5"
+  }
+}
