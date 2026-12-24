@@ -7,8 +7,12 @@
 [![Electron](https://img.shields.io/badge/Electron-35.x-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20Overlay-ff3b5c?style=for-the-badge&logo=windows&logoColor=white)](#quick-start)
 [![Live Steam Telemetry](https://img.shields.io/badge/Steam%20API-Live%20Players%20%26%20Patch%20Notes-2ee68a?style=for-the-badge)](#live-tracking--telemetry)
+[![Development Started](https://img.shields.io/badge/Development%20Started-December%2020%2C%202026-f5c542?style=for-the-badge)](#-in-development--roadmap)
+[![Auto-Sort](https://img.shields.io/badge/Auto--Sort%20Feature-In%20Development-b47cff?style=for-the-badge)](#-in-development--roadmap)
 
 *Built for the brutal streets of **Looty Bay** — where every cop and every criminal is a real player, every heist is a race to the exit, and the Federal Raid wipes everything every 7 days.*
+
+> 📅 **Project Timeline:** Development started on **December 20, 2026** and is actively maintained & expanding.
 
 </div>
 
@@ -141,6 +145,15 @@ robrun-companion/
     └── data/
         └── robrun-data.js   # Complete ROB RUN encyclopedia (Looty Bay districts, heists, items, keys, fuses, decoders, Lenny's Tree)
 ```
+
+---
+
+## 🚧 In Development / Roadmap
+
+*Development kicked off on **December 20, 2026** — here is what's currently being built next:*
+
+- 🔄 **Auto-Sort Feature *(In Development)*:** Automatic smart sorting & categorization for loot hauls, keycards, base stash checklists, and item databases (sort by value, rarity, district, or cargo priority with one click).
+- 🗺️ **Interactive Pinned Map Layer *(Planned)*:** Custom pin placement for rival base fuse counts, Fence ambush hotspots, and personal escape routes.
 
 ---
 
